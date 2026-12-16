@@ -136,3 +136,69 @@ Synthesized via `yosys -s synth/synth.ys` targeting generic technology-independe
 | **`cla_4_bit` (×4)** | 30 | **30** | 31 (43) | 4-bit CLA slice generating `s`, `Pg`, `Gg`, and `c3_out` |
 | **`control_unit`** | 23 | **23** | 22 (27) | Combinational opcode decoder & enable generator |
 | **`bit_reverser` (×2)** | **0** | **0** | 2 (32) | Zero-gate wire-level bit reversal |
+
+---
+
+## Microarchitecture Block Diagram
+
+```mermaid
+flowchart LR
+    %% Primary Inputs
+    A(["A [15:0]"])
+    B(["B [15:0]"])
+    OP(["op_code [3:0]"])
+    CLK(["clk / rst_n"])
+
+    %% Control Unit
+    CTRL["<b>control_unit</b><br/>Opcode Decoder &<br/>Isolation Controller"]
+
+    %% Operand Isolation & Steering
+    ISO_A["Operand Gate<br/>(en_cla ? A : 0)"]
+    BMUX["B-Operand MUX<br/>(B / ~B / 0 / FFFF)"]
+
+    %% Execution Units
+    CLA["<b>cla_16_bit</b><br/>Two-Level 16-bit CLA<br/>(4 × cla_4_bit + Lookahead)"]
+    BS["<b>barrel_shifter_16bit</b><br/>4-Stage Logarithmic Shifter<br/>(+ 2 × bit_reverser)"]
+    LU["<b>logic_unit</b><br/>Operand-Gated<br/>AND / OR / XOR / NOT"]
+
+    %% Result Selection & Flag Logic
+    RMUX{"6-Way Result MUX<br/>(result_sel [2:0])"}
+    FLAGS["Flag Generation<br/>Z, N, C, V, P"]
+
+    %% Output Registers
+    REG_RES["<b>result [15:0]</b><br/>16-bit DFF Register"]
+    REG_FLG["<b>flag [4:0]</b><br/>5-bit DFFE Register<br/>(Held on PASS)"]
+
+    %% Control Connections
+    OP --> CTRL
+    CTRL -->|en_cla| ISO_A
+    CTRL -->|en_cla, b_mux_sel| BMUX
+    CTRL -->|Cin| CLA
+    CTRL -->|en_bs, is_left,<br/>is_arith, is_rotate| BS
+    CTRL -->|en_lu, op_sel| LU
+    CTRL -->|result_sel [2:0]| RMUX
+    CTRL -.->|op_code != 4'hF| REG_FLG
+
+    %% Datapath Connections
+    A --> ISO_A --> CLA
+    B --> BMUX --> CLA
+    A --> BS
+    B -.->|shamt B[3:0]| BS
+    A --> LU
+    B --> LU
+
+    %% Multiplexing & Flag Computation
+    CLA -->|out_cla| RMUX
+    LU -->|out_lu| RMUX
+    BS -->|out_bs| RMUX
+    CLA -.->|SLT / SLTU| RMUX
+    A -.->|PASS| RMUX
+
+
+    RMUX -->|result_comb| REG_RES
+    RMUX -->|result_comb| FLAGS
+    CLA -->|Cout, cla_ovf| FLAGS
+    FLAGS -->|flags_comb| REG_FLG
+    CLK -.-> REG_RES
+    CLK -.-> REG_FLG
+```
