@@ -174,16 +174,16 @@ flowchart LR
     CTRL -->|en_cla| ISO_A
     CTRL -->|en_cla, b_mux_sel| BMUX
     CTRL -->|Cin| CLA
-    CTRL -->|en_bs, is_left,<br/>is_arith, is_rotate| BS
+    CTRL -->|"en_bs, is_left,<br/>is_arith, is_rotate"| BS
     CTRL -->|en_lu, op_sel| LU
-    CTRL -->|result_sel [2:0]| RMUX
-    CTRL -.->|op_code != 4'hF| REG_FLG
+    CTRL -->|"result_sel [2:0]"| RMUX
+    CTRL -.->|"op_code != 4'hF"| REG_FLG
 
     %% Datapath Connections
     A --> ISO_A --> CLA
     B --> BMUX --> CLA
     A --> BS
-    B -.->|shamt B[3:0]| BS
+    B -.->|"shamt B[3:0]"| BS
     A --> LU
     B --> LU
 
@@ -194,11 +194,9 @@ flowchart LR
     CLA -.->|SLT / SLTU| RMUX
     A -.->|PASS| RMUX
 
-
     RMUX -->|result_comb| REG_RES
     RMUX -->|result_comb| FLAGS
     CLA -->|Cout, cla_ovf| FLAGS
     FLAGS -->|flags_comb| REG_FLG
     CLK -.-> REG_RES
     CLK -.-> REG_FLG
-```
