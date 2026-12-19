@@ -25,7 +25,7 @@ Most introductory Verilog ALUs rely on unoptimized behavioral operators (`A + B`
 | **Shifter Area & Logic** | Separate left-shift and right-shift MUX trees (2× hardware) or multi-cycle 1-bit shift register | **Unified 4-Stage 2:1 MUX Barrel Shifter** (`+1, +2, +4, +8`) + **Zero-Gate `bit_reverser`** | Executes all 5 shift/rotate modes (`SLL`, `SRL`, `SRA`, `ROL`, `ROR`) in **1 cycle** while cutting shifter MUX area nearly in half (`81 $_MUX_` cells) |
 | **Dynamic Power (`P_dyn`)** | All functional units evaluate and toggle on every input change regardless of `op_code` | **Operand Isolation (`en_cla`, `en_bs`, `en_lu`)** gating idle unit inputs to `16'h0000` | Eliminates wasted internal switching activity inside idle arithmetic, shift, and logic blocks |
 | **Flag State Retention** | Feedback MUX loop (`flag <= hold ? flag : new_flag`) or latch-prone incomplete `if/else` | **Hardware Clock-Enable Flip-Flops (`5 × $_DFFE_PN0P_`)** driven by `op_code != 4'hF` | Saves feedback MUX area and preserves status flags cleanly during `PASS` (`4'hF`) with **0 inferred latches** |
-| **Arithmetic Datapath Reuse** | Dedicated hardware subtractors, incrementers, decrementers, and magnitude comparators | **Single `cla_16_bit` Core + `b_mux_sel` / `Cin` Steering** | Computes `ADD`, `SUB`, `INC`, `DEC`, `SLT`, and `SLTU` through one shared adder core (`129` cells total) |
+| **Arithmetic Datapath Reuse** | Dedicated hardware subtractors, incrementers, decrementers, and magnitude comparators | **Single `cla_16_bit` Core + `b_mux_sel` / `Cin` Steering** | Computes `ADD`, `SUB`, `INC`, `DEC`, `SLT`, and `SLTU` through one shared adder core (`125` cells total) |
 
 ---
 
@@ -128,7 +128,8 @@ flowchart LR
 │   └── circuit.json         # Interactive DigitalJS schematic netlist
 └── docs/
     ├── alu_schematic.svg    # Gate/block-level schematic diagram
-    └── gtkwave_waveform.png # Simulation waveform capture
+    ├── gtkwave_part1.png # Simulation waveform capture
+    └── gtkwave_part2.png # Simulation waveform capture
 ```
 ---
 
@@ -202,8 +203,9 @@ Synthesized via `yosys -s synth/synth.ys` targeting generic technology-independe
 | **`bit_reverser` (×2)** | **0** | **0** | 2 (32) | Zero-gate wire-level bit reversal |
 ---
 
-## Planned Next Steps
+## Planned Next Steps (PPA Benchmarking)
 
-PPA benchmarks
+- **Static Timing Analysis (STA):** Synthesize both this structural ALU and a baseline behavioral 16-bit ALU against **Sky130 (`sky130_fd_sc_hd`)** standard cells via **OpenSTA / OpenLane** to measure exact critical-path delay (ns), logic depth, and maximum clock frequency ($F_{\max}$).
+- **Dynamic Power Analysis:** Generate **VCD** switching-activity dumps from randomized instruction mixes in Icarus Verilog and evaluate active vs. idle toggle counts ($\alpha C V_{DD}^2 f$) to quantify the dynamic power savings from operand isolation (`en_cla`, `en_bs`, `en_lu`).
 
 ---
