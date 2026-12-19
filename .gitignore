@@ -1,0 +1,7 @@
+# Simulation & waveform outputs
+*.vvp
+*.vcd
+
+# Temporary synthesis/diagram files
+*.dot
+*.new
