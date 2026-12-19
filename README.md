@@ -104,7 +104,7 @@ flowchart LR
     CLK -.-> REG_RES
     CLK -.-> REG_FLG
 ```
-![DigitalJS Gate-Level Schematic](docs/alu_schematic.svg)
+![DigitalJS Gate-Level Schematic](docs/alu_schematic.pdf)
 
 ---
 ## Repository Structure
@@ -127,7 +127,7 @@ flowchart LR
 │   ├── alu_synth.v          # Synthesized gate-level Verilog netlist
 │   └── circuit.json         # Interactive DigitalJS schematic netlist
 └── docs/
-    ├── alu_schematic.svg    # Gate/block-level schematic diagram
+    ├── alu_schematic.pdf    # Gate/block-level schematic diagram
     ├── gtkwave_part1.png # Simulation waveform capture
     └── gtkwave_part2.png # Simulation waveform capture
 ```
