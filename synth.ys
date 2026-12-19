@@ -1,0 +1,5 @@
+read_verilog cla_4_bit.v cla_16_bit.v barrel_shifter.v logic_unit.v control_unit.v alu_top.v
+hierarchy -check -top alu_top
+synth -top alu_top
+stat
+write_verilog -noattr alu_synth.v
